@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CHTT THẠNH HƯNG</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root { --p-blue: #1e3799; --ca1: #007bff; --ca2: #fd7e14; --danger: #d63031; --success: #27ae60; --apple-bg: #f2f2f7; }
+        body { background-color: var(--apple-bg); font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding-bottom: 50px; }
+        .header-title { background: var(--p-blue); color: white; padding: calc(15px + env(safe-area-inset-top)) 15px 15px; text-align: center; border-radius: 0 0 25px 25px; }
+        
+        /* Tabs iOS Style */
+        .nav-tabs-ios { display: flex; background: #e3e3e8; border-radius: 12px; padding: 2px; margin: 15px; border: none; overflow-x: auto; }
+        .nav-tabs-ios .nav-link { flex: 1; border: none; border-radius: 10px; color: #3a3a3c; font-weight: 600; padding: 10px; transition: 0.2s; white-space: nowrap; }
+        .nav-tabs-ios .nav-link.active { background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); color: var(--p-blue); }
+
+        .card-custom { background: white; border-radius: 20px; padding: 15px; margin-bottom: 15px; border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .input-group-custom { display: flex; align-items: center; background: #f9f9fb; padding: 10px 15px; border-radius: 12px; margin-bottom: 8px; border: 1px solid #eee; }
+        .label-v { width: 95px; font-weight: 700; color: #666; font-size: 0.8rem; }
+        .form-control-v { border: none; font-weight: 800; font-size: 1.25rem; text-align: right; width: 100%; background: transparent; outline: none; }
+        
+        .total-revenue-box { background: #fff5f5; border: 1px dashed var(--danger); color: var(--danger); }
+        .readonly-sync { color: var(--success) !important; background: #f0fff4 !important; border: 1px solid #c6f6d5 !important; }
+
+        .ca-badge { font-size: 0.75rem; font-weight: 800; padding: 4px 12px; border-radius: 8px; color: white; display: inline-block; margin-bottom: 8px; }
+        .btn-ios { border-radius: 15px; font-weight: 700; padding: 16px; transition: 0.1s; border: none; }
+        .btn-ios:active { transform: scale(0.96); opacity: 0.8; }
+
+        /* History */
+        .history-item { background: white; padding: 15px; border-radius: 18px; margin-bottom: 12px; border-left: 6px solid var(--p-blue); }
+        .detail-group-title { background: #f0f2f5; color: var(--p-blue); padding: 8px 12px; font-size: 0.8rem; font-weight: 800; border-radius: 10px; margin-top: 15px; }
+        
+        .ck-toggle-btn { background: #f8f9fa; border: 1px solid #e9ecef; color: var(--p-blue); font-size: 0.75rem; font-weight: 700; border-radius: 8px; padding: 8px; width: 100%; text-align: left; margin-top: 5px; cursor: pointer; }
+        .ck-details-list { display: none; margin-top: 5px; }
+
+        /* Header QR in History */
+        .qr-header-box { background: #fff; border-radius: 20px; padding: 15px; border: 2px solid #f2f2f7; display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .qr-small { width: 110px; height: 110px; background: #f8f9fa; border-radius: 12px; padding: 5px; border: 1px solid #eee; display: flex; align-items: center; justify-content: center; }
+        .qr-info-right { flex: 1; }
+
+        .table-money { width: 100%; }
+        .table-money td { padding: 10px 5px; border-bottom: 1px solid #f2f2f7; vertical-align: middle; }
+        .input-count { width: 70px; border: 1px solid #ddd; border-radius: 8px; text-align: center; font-weight: 700; padding: 5px; }
+        .subtotal-money { text-align: right; font-weight: 700; color: var(--p-blue); }
+        
+        .diff-box { font-size: 0.7rem; padding: 2px 8px; border-radius: 5px; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+<div class="header-title">
+    <h5 class="mb-0 fw-bold">CHTT THẠNH HƯNG</h5>
+    <small class="opacity-75">NGUYỄN LAM TRƯỜNG</small>
+</div>
+
+<ul class="nav nav-tabs nav-tabs-ios" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabChuyenKhoan">💸 CHUYỂN KHOẢN</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDemTien">💵 ĐẾM TIỀN</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDoanhThu">📊 DOANH THU</button></li>
+</ul>
+
+<div class="tab-content container">
+    <div class="tab-pane fade show active" id="tabChuyenKhoan">
+        <div class="card-custom">
+            <div class="ca-badge bg-success">THÊM GIAO DỊCH</div>
+            <div class="input-group-custom"><span class="label-v">SỐ TIỀN</span><input type="text" inputmode="numeric" class="form-control-v input-money text-success" id="ck_val" placeholder="0"></div>
+            <div class="input-group-custom"><span class="label-v">NGÂN HÀNG</span><input type="text" class="form-control-v" id="ck_bank" style="font-size: 1rem;" placeholder="Vietcombank, MB..."></div>
+            <div class="input-group-custom"><span class="label-v">MÃ GD</span><input type="text" class="form-control-v" id="ck_code" style="font-size: 1rem;" placeholder="Mã xác nhận..."></div>
+            <textarea id="ck_note" class="form-control border-0 bg-light rounded-3 mt-2" rows="2" placeholder="Ghi chú..."></textarea>
+            <button class="btn btn-success btn-ios w-100 mt-3 shadow" onclick="themChuyenKhoan()">➕ THÊM VÀO DANH SÁCH</button>
+        </div>
+        <h6 class="fw-bold mt-4 mb-2 d-flex justify-content-between">
+            <span>DS CHI TIẾT GIAO DỊCH</span>
+            <span class="text-success" id="badgeTotalCK">0đ</span>
+        </h6>
+        <div id="currentCKList"></div>
+    </div>
+
+    <div class="tab-pane fade" id="tabDemTien">
+        <div class="card-custom">
+            <div class="ca-badge bg-primary">KIỂM ĐẾM TIỀN MẶT</div>
+            <table class="table-money">
+                <tbody id="cashTableBody"></tbody>
+            </table>
+            <div class="input-group-custom mt-3" style="background: #e7f5ff; border: 1px solid #74c0fc;">
+                <span class="label-v text-primary">TỔNG ĐẾM</span>
+                <input type="text" class="form-control-v text-primary" id="cash_total_display" value="0" readonly>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tabDoanhThu">
+        <div id="alertPending" class="alert alert-warning fw-bold d-none rounded-4 shadow-sm mb-3"></div>
+        <div class="card-custom">
+            <div class="ca-badge" style="background: var(--ca1);">Ca 1</div>
+            <div class="input-group-custom"><span class="label-v">XĂNG 01</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c1_t1" placeholder="0"></div>
+            <div class="input-group-custom"><span class="label-v">XĂNG 02</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c1_t2" placeholder="0"></div>
+            <div class="input-group-custom"><span class="label-v">DẦU 0.001</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c1_t3" placeholder="0"></div>
+            <div class="input-group-custom"><span class="label-v">DẦU 0.05</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c1_t4" placeholder="0"></div>
+
+            <div class="ca-badge mt-2" style="background: var(--ca2);">Ca 2</div>
+            <div class="input-group-custom"><span class="label-v">XĂNG 01</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c2_t1" placeholder="0"></div>
+            <div class="input-group-custom"><span class="label-v">XĂNG 02</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c2_t2" placeholder="0"></div>
+            <div class="input-group-custom"><span class="label-v">DẦU 0.001</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c2_t3" placeholder="0"></div>
+            <div class="input-group-custom"><span class="label-v">DẦU 0.05</span><input type="text" inputmode="numeric" class="form-control-v input-money pillar-input" id="c2_t4" placeholder="0"></div>
+
+            <div class="input-group-custom total-revenue-box mt-3">
+                <span class="label-v text-danger">TỔNG DOANH THU</span>
+                <input type="text" class="form-control-v text-danger" id="total_revenue_display" value="0" readonly>
+            </div>
+
+            <div class="ca-badge mt-2 bg-secondary">KHẤU TRỪ</div>
+            <div class="input-group-custom"><span class="label-v text-muted">CÔNG NỢ/ MÃ TEST</span><input type="text" inputmode="numeric" class="form-control-v input-money" id="cn" placeholder="0"></div>
+            <div class="input-group-custom readonly-sync">
+                <span class="label-v text-success">CHUYỂN KHOẢN </span>
+                <input type="text" class="form-control-v text-success" id="ck_sync_display" value="0" readonly>
+            </div>
+            
+            <div class="input-group-custom mt-2" style="background: #fff9db; border: 1px solid #fab005;">
+                <span class="label-v text-dark">TIỀN NỘP CHƯA PHÍ</span>
+                <input type="text" class="form-control-v text-dark" id="tien_nop_chua_phi" value="0" readonly>
+            </div>
+
+            <div class="row g-2 mt-3">
+                <div class="col-6"><button id="btnLuuNgay1" class="btn btn-outline-primary btn-ios w-100" onclick="confirmLuu()">💾 LƯU NGÀY 1</button></div>
+                <div class="col-6"><button class="btn btn-primary btn-ios w-100 shadow" onclick="tinhToanTong()">🚀 TỔNG & QR</button></div>
+            </div>
+        </div>
+
+        <div id="sectionKetQua" class="mt-3" style="display:none;">
+            <div class="card-custom text-center shadow-lg border border-primary">
+                <div id="chiTietGom" class="small mb-1 fw-bold text-primary"></div>
+                <h1 id="hienThiPhaiNop" class="text-danger fw-bold mb-3" style="font-size: 2.2rem;">0</h1>
+                <div id="qrCode" class="d-flex justify-content-center"></div>
+                <div id="noiDungQR" class="mt-2 p-2 bg-light rounded-3 fw-bold small border text-break"></div>
+                <button class="btn btn-success btn-ios w-100 mt-3 shadow" onclick="xacNhanDaNop()">✅ XÁC NHẬN ĐÃ NỘP</button>
+            </div>
+        </div>
+        <h6 class="fw-bold mt-4 mb-3">LỊCH SỬ GẦN ĐÂY</h6>
+        <div id="lichSuList"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content" style="border-radius: 25px 25px 0 0; position: absolute; bottom: 0; border: none;">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold text-center w-100">Thông Tin Lưu Trữ</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="detailBody" style="max-height: 85vh; overflow-y: auto; padding-bottom: 60px; background: #fff;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const DENOMS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    let cashCounts = JSON.parse(localStorage.getItem('TH_TEMP_CASH_V6') || '{}');
+    let currentCKs = JSON.parse(localStorage.getItem('TH_TEMP_CK_V6') || '[]');
+
+    function getNum(id) { 
+        let val = Number(document.getElementById(id).value.replace(/,/g, '')) || 0; 
+        return val < 0 ? 0 : val;
+    }
+    function fmt(n) { return n.toLocaleString('en-US'); }
+
+    document.querySelectorAll('.input-money').forEach(i => {
+        i.addEventListener('input', function() {
+            let v = this.value.replace(/[^0-9]/g, '');
+            this.value = v ? Number(v).toLocaleString('en-US') : "";
+            calculateLiveTotal();
+        });
+    });
+
+    function calculateLiveTotal() {
+        const total = Array.from(document.querySelectorAll('.pillar-input')).reduce((sum, input) => sum + getNum(input.id), 0);
+        document.getElementById('total_revenue_display').value = fmt(total);
+        const ck = currentCKs.reduce((a, b) => a + b.val, 0);
+        const cn = getNum('cn');
+        const nopChuaPhi = total - ck - cn;
+        document.getElementById('tien_nop_chua_phi').value = fmt(nopChuaPhi > 0 ? nopChuaPhi : 0);
+    }
+
+    // CHỈNH SỬA: Cập nhật trực tiếp để không mất focus bàn phím iPhone
+    function updateCash(denom, count) {
+        cashCounts[denom] = parseInt(count) || 0;
+        localStorage.setItem('TH_TEMP_CASH_V6', JSON.stringify(cashCounts));
+        
+        // Cập nhật thành tiền từng dòng ngay lập tức mà không vẽ lại HTML
+        const subtotalEl = document.getElementById(`sub-${denom}`);
+        if(subtotalEl) {
+            subtotalEl.innerText = fmt(cashCounts[denom] * denom);
+        }
+        
+        // Cập nhật tổng đếm tiền mặt
+        let total = 0;
+        DENOMS.forEach(d => { total += (cashCounts[d] || 0) * d; });
+        document.getElementById('cash_total_display').value = fmt(total);
+        
+        calculateLiveTotal();
+    }
+
+    function renderCashTable() {
+        let html = '';
+        let total = 0;
+        DENOMS.forEach(d => {
+            let count = cashCounts[d] || '';
+            let sub = (cashCounts[d] || 0) * d;
+            total += sub;
+            // Thêm id sub- mệnh giá để cập nhật động
+            html += `<tr>
+                <td class="fw-bold">${fmt(d)}</td>
+                <td><input type="number" inputmode="numeric" class="input-count" value="${count}" placeholder="0" oninput="updateCash(${d}, this.value)"></td>
+                <td class="subtotal-money" id="sub-${d}">${fmt(sub)}</td>
+            </tr>`;
+        });
+        document.getElementById('cashTableBody').innerHTML = html;
+        document.getElementById('cash_total_display').value = fmt(total);
+    }
+
+    function themChuyenKhoan() {
+        const val = getNum('ck_val');
+        const bank = document.getElementById('ck_bank').value;
+        if(!val || !bank) return alert("Nhập số tiền và ngân hàng!");
+        const now = new Date();
+        const fullTime = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        currentCKs.push({ val, bank: bank.toUpperCase(), code: document.getElementById('ck_code').value || 'Không có', note: document.getElementById('ck_note').value || '', time: fullTime });
+        localStorage.setItem('TH_TEMP_CK_V6', JSON.stringify(currentCKs));
+        ['ck_val', 'ck_bank', 'ck_code', 'ck_note'].forEach(id => document.getElementById(id).value = '');
+        updateSyncDisplay(); renderCurrentCK(); calculateLiveTotal();
+    }
+
+    function updateSyncDisplay() {
+        const total = currentCKs.reduce((a, b) => a + b.val, 0);
+        document.getElementById('badgeTotalCK').innerText = fmt(total) + 'đ';
+        if(document.getElementById('ck_sync_display')) document.getElementById('ck_sync_display').value = fmt(total);
+    }
+
+    function renderCurrentCK() {
+        let html = '';
+        currentCKs.forEach(item => {
+            html += `<div class="ck-item d-flex justify-content-between align-items-center"><div><b>${item.bank}</b> <br><small class="text-primary fw-bold">${item.time}</small></div><div class="text-success fw-bold">${fmt(item.val)}đ</div></div>`;
+        });
+        document.getElementById('currentCKList').innerHTML = html || '<p class="text-center small text-muted">Trống</p>';
+    }
+
+    function confirmLuu() {
+        const total = Array.from(document.querySelectorAll('.pillar-input')).reduce((sum, input) => sum + getNum(input.id), 0);
+        if(total === 0) return alert("LỖI: Chưa có dữ liệu trụ bơm!");
+        if(confirm("LƯU NGÀY 1 VÀ RESET TIỀN MẶT?")) {
+            const ckTotal = currentCKs.reduce((a,b)=>a+b.val, 0);
+            const cn = getNum('cn');
+            const demMatTotal = DENOMS.reduce((sum, d) => sum + (cashCounts[d] || 0) * d, 0);
+            const data = {
+                type: 'NGAY_1',
+                c1: [getNum('c1_t1'), getNum('c1_t2'), getNum('c1_t3'), getNum('c1_t4')],
+                c2: [getNum('c2_t1'), getNum('c2_t2'), getNum('c2_t3'), getNum('c2_t4')],
+                dt: total, cn, ckList: [...currentCKs], ckTotal: ckTotal,
+                nopChuaPhi: total - ckTotal - cn,
+                demMatTotal: demMatTotal,
+                cashCounts: {...cashCounts},
+                date: new Date().toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'})
+            };
+            localStorage.setItem('TH_DATA_N1_V6', JSON.stringify(data));
+            localStorage.removeItem('TH_TEMP_CK_V6'); localStorage.removeItem('TH_TEMP_CASH_V6'); 
+            luuVaoLichSu(data);
+            location.reload();
+        }
+    }
+
+    function tinhToanTong() {
+        if(!localStorage.getItem('TH_DATA_N1_V6')) return alert("Hãy lưu NGÀY 1 trước!");
+        const total2 = Array.from(document.querySelectorAll('.pillar-input')).reduce((sum, input) => sum + getNum(input.id), 0);
+        if(total2 === 0) return alert("LỖI: Ngày 2 chưa có dữ liệu!");
+
+        const n1 = JSON.parse(localStorage.getItem('TH_DATA_N1_V6'));
+        const ckTotal2 = currentCKs.reduce((a,b)=>a+b.val, 0);
+        const cn2 = getNum('cn');
+        const demMatTotal2 = DENOMS.reduce((sum, d) => sum + (cashCounts[d] || 0) * d, 0);
+        const n2 = {
+            c1: [getNum('c1_t1'), getNum('c1_t2'), getNum('c1_t3'), getNum('c1_t4')],
+            c2: [getNum('c2_t1'), getNum('c2_t2'), getNum('c2_t3'), getNum('c2_t4')],
+            dt: total2, cn: cn2, ckList: [...currentCKs], ckTotal: ckTotal2,
+            nopChuaPhi: total2 - ckTotal2 - cn2,
+            demMatTotal: demMatTotal2,
+            cashCounts: {...cashCounts},
+            date: new Date().toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'})
+        };
+
+        const nopGoc = (n1.dt + n2.dt) - (n1.cn + n2.cn) - (n1.ckTotal + n2.ckTotal);
+        const phi = Math.ceil((nopGoc * 0.0049) / 1000) * 1000;
+        const phaiNop = nopGoc - phi < 0 ? 0 : nopGoc - phi;
+        const nd = `CHTT TH THANH HUNG NOP TIEN CUA NGAY ${n1.date} VA NGAY ${n2.date} PHI ${fmt(phi)}`;
+        const qrString = generateVietQR("970415", "114000123687", phaiNop, nd);
+
+        document.getElementById('chiTietGom').innerText = `Gộp: ${n1.date} & ${n2.date}`;
+        document.getElementById('hienThiPhaiNop').innerText = fmt(phaiNop);
+        document.getElementById('sectionKetQua').style.display = 'block';
+        const qrContainer = document.getElementById('qrCode');
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, { text: qrString, width: 220, height: 220 });
+        document.getElementById('noiDungQR').innerText = nd;
+        window.tempResult = { type: 'GOP_2_NGAY', n1, n2, phaiNop, phi, nd, qrString };
+    }
+
+    function generateVietQR(bankBin, accountNo, amount, description) {
+        const f = (id, val) => id + val.length.toString().padStart(2, '0') + val;
+        const guid = f("00", "A000000727");
+        const bankData = f("00", bankBin) + f("01", accountNo);
+        const merchant = f("38", guid + f("01", bankData));
+        let payload = "000201010212" + merchant + "520459115303704" + f("54", amount.toString()) + "5802VN" + f("62", f("08", description)) + "6304";
+        function crc16(str) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < str.length; i++) {
+                let x = ((crc >> 8) ^ str.charCodeAt(i)) & 0xFF; x ^= x >> 4;
+                crc = ((crc << 8) ^ (x << 12) ^ (x << 5) ^ x) & 0xFFFF;
+            }
+            return crc.toString(16).toUpperCase().padStart(4, '0');
+        }
+        return payload + crc16(payload);
+    }
+
+    function luuVaoLichSu(data) {
+        let h = JSON.parse(localStorage.getItem('TH_HIST_V6') || '[]');
+        if (data.type === 'GOP_2_NGAY') { h = h.filter(item => !(item.type === 'NGAY_1' && item.date === data.n1.date)); }
+        h.unshift(data);
+        localStorage.setItem('TH_HIST_V6', JSON.stringify(h.slice(0, 20)));
+    }
+
+    function xacNhanDaNop() {
+        if(!window.tempResult) return;
+        luuVaoLichSu(window.tempResult);
+        localStorage.removeItem('TH_DATA_N1_V6'); localStorage.removeItem('TH_TEMP_CK_V6'); localStorage.removeItem('TH_TEMP_CASH_V6');
+        location.reload();
+    }
+
+    function toggleCK(id) {
+        const el = document.getElementById(id);
+        const btn = el.previousElementSibling;
+        if (el.style.display === "block") { el.style.display = "none"; btn.innerText = btn.getAttribute('data-closed-text'); } 
+        else { el.style.display = "block"; btn.innerText = "🔼 Thu gọn chi tiết"; }
+    }
+
+    function renderDayDetail(d, title, dayKey, idx) {
+        const lbl = ["Xăng 01", "Xăng 02", "Dầu 0.001", "Dầu 0.05"];
+        const ckCount = d.ckList ? d.ckList.length : 0;
+        const closedText = `➕ CHI TIẾT ${ckCount} GIAO DỊCH CK`;
+        const diff = (d.demMatTotal || 0) - (d.nopChuaPhi || 0);
+        const diffText = diff === 0 ? "✅ Khớp" : (diff > 0 ? `▲ Thừa ${fmt(diff)}` : `▼ Thiếu ${fmt(Math.abs(diff))}`);
+        const diffClass = diff === 0 ? "bg-success text-white" : (diff > 0 ? "bg-primary text-white" : "bg-danger text-white");
+
+        return `
+            <div class="detail-group-title">${title} (${d.date})</div>
+            <div class="p-2 border rounded-3 mt-2 small">
+                <div class="d-flex justify-content-between fw-bold text-danger mb-2"><span>DOANH THU:</span><span>${fmt(d.dt)}đ</span></div>
+                <div class="row g-0">
+                    <div class="col-6 border-end pe-2"><b>Ca 1:</b> ${d.c1.map((v,i)=>`<div>${lbl[i]}: ${fmt(v)}</div>`).join('')}</div>
+                    <div class="col-6 ps-2"><b>Ca 2:</b> ${d.c2.map((v,i)=>`<div>${lbl[i]}: ${fmt(v)}</div>`).join('')}</div>
+                </div>
+                <div class="mt-2 pt-1 border-top d-flex justify-content-between"><span>CÔNG NỢ:</span><span class="fw-bold">${fmt(d.cn)}</span></div>
+                <div class="text-success fw-bold d-flex justify-content-between mt-1"><span>CHUYỂN KHOẢN:</span><span>${fmt(d.ckTotal)}</span></div>
+                
+                <div class="fw-bold text-dark d-flex justify-content-between p-1 rounded mt-1" style="background:#fff9db; font-size:0.75rem;"><span>TIỀN THỰC NỘP:</span><span>${fmt(d.nopChuaPhi)}đ</span></div>
+                <div class="fw-bold text-primary d-flex justify-content-between p-1 rounded mt-1" style="background:#e7f5ff; font-size:0.75rem;">
+                    <span>TIỀN THỰC GIỮ:</span>
+                    <span>${fmt(d.demMatTotal || 0)}đ <span class="diff-box ${diffClass}">${diffText}</span></span>
+                </div>
+                
+                <button class="ck-toggle-btn" data-closed-text="${closedText}" onclick="toggleCK('ckList_${dayKey}_${idx}')">${closedText}</button>
+                <div class="ck-details-list" id="ckList_${dayKey}_${idx}">
+                    ${d.ckList ? d.ckList.map(ck => `<div class="border-bottom py-2 small"><div class="d-flex justify-content-between"><span>${ck.bank}</span><span class="fw-bold">${fmt(ck.val)}đ</span></div><div class="text-muted" style="font-size:0.65rem;">Mã GD: ${ck.code || 'N/A'}</div></div>`).join('') : '<small>Trống</small>'}
+                </div>
+                <button class="ck-toggle-btn mt-1" data-closed-text="💵 CHI TIẾT TIỀN MẶT" onclick="toggleCK('cashList_${dayKey}_${idx}')">💵 CHI TIẾT TIỀN MẶT</button>
+                <div class="ck-details-list" id="cashList_${dayKey}_${idx}">
+                    ${DENOMS.map(v => (d.cashCounts && d.cashCounts[v]) ? `<div class="d-flex justify-content-between border-bottom py-1"><span>${fmt(v)} x ${d.cashCounts[v]}</span><span>${fmt(v*d.cashCounts[v])}</span></div>` : '').join('') || '<small>Trống</small>'}
+                </div>
+            </div>`;
+    }
+
+    function xemChiTiet(idx) {
+        const hist = JSON.parse(localStorage.getItem('TH_HIST_V6') || '[]');
+        const h = hist[idx];
+        if(!h) return;
+        let bodyHtml = "";
+        
+        if(h.type === 'NGAY_1') {
+            bodyHtml = `<div class="alert alert-info py-2 text-center fw-bold">DỮ LIỆU TẠM - NGÀY 1</div>${renderDayDetail(h, "CHI TIẾT NGÀY 1", "n1", idx)}`;
+        } else {
+            const labels = ["Xăng 01", "Xăng 02", "Dầu 0.001", "Dầu 0.05"];
+            const t8 = labels.map((_, i) => (h.n1.c1[i] + h.n1.c2[i] + h.n2.c1[i] + h.n2.c2[i]));
+            const totalDT = h.n1.dt + h.n2.dt;
+            const totalCK = h.n1.ckTotal + h.n2.ckTotal;
+            const totalCN = h.n1.cn + h.n2.cn;
+            const totalMat = (h.n1.demMatTotal || 0) + (h.n2.demMatTotal || 0);
+            const totalNop = h.n1.nopChuaPhi + h.n2.nopChuaPhi;
+
+            let combinedCash = {};
+            DENOMS.forEach(d => {
+                const count1 = (h.n1.cashCounts && h.n1.cashCounts[d]) ? parseInt(h.n1.cashCounts[d]) : 0;
+                const count2 = (h.n2.cashCounts && h.n2.cashCounts[d]) ? parseInt(h.n2.cashCounts[d]) : 0;
+                if(count1 + count2 > 0) combinedCash[d] = count1 + count2;
+            });
+
+            bodyHtml = `
+                <div class="qr-header-box shadow-sm">
+                    <div id="qrHistContainer" class="qr-small"></div>
+                    <div class="qr-info-right">
+                        <div class="small fw-bold text-muted">SỐ TIỀN PHẢI NỘP</div>
+                        <div class="h3 fw-bold text-danger mb-0">${fmt(h.phaiNop)} đ</div>
+                        <div class="badge bg-light text-dark border mt-1">Phí: ${fmt(h.phi)}đ</div>
+                        <div class="mt-2 p-1 bg-light rounded text-break" style="font-size: 0.6rem; color:#666; font-weight:700;">${h.nd}</div>
+                    </div>
+                </div>
+                
+                <div class="detail-group-title">BẢNG TỔNG HỢP GỘP 2 NGÀY</div>
+                <div class="card-custom mt-2 p-2 border" style="background:#f8f9fa;">
+                    <table class="table table-sm table-borderless mb-0 small">
+                        ${labels.map((l, i) => `<tr><td>${l}</td><td class="text-end">${fmt(t8[i])}</td></tr>`).join('')}
+                        <tr class="border-top text-danger fw-bold"><td>TỔNG DOANH THU</td><td class="text-end">${fmt(totalDT)}</td></tr>
+                        <tr class="text-success"><td>TỔNG CK</td><td class="text-end">${fmt(totalCK)}</td></tr>
+                        <tr class="text-muted"><td>TỔNG CÔNG NỢ</td><td class="text-end">${fmt(totalCN)}</td></tr>
+                        <tr class="text-primary border-top"><td>TỔNG TIỀN MẶT GIỮ</td><td class="text-end">${fmt(totalMat)}</td></tr>
+                    </table>
+                </div>
+
+                <div class="detail-group-title">TỔNG KIỂM TIỀN MẶT (GỘP)</div>
+                <div class="card-custom mt-2 p-2 border">
+                    <table class="table table-sm mb-0 small">
+                        <thead><tr style="font-size:0.7rem;"><th>MỆNH GIÁ</th><th class="text-center">TỜ</th><th class="text-end">THÀNH TIỀN</th></tr></thead>
+                        <tbody>
+                            ${DENOMS.map(d => combinedCash[d] ? `<tr><td>${fmt(d)}</td><td class="text-center fw-bold">${combinedCash[d]}</td><td class="text-end">${fmt(d * combinedCash[d])}</td></tr>` : '').join('') || '<tr><td colspan="3" class="text-center">Trống</td></tr>'}
+                        </tbody>
+                        <tfoot><tr class="fw-bold text-primary"><td colspan="2">TỔNG CỘNG</td><td class="text-end">${fmt(totalMat)}</td></tr></tfoot>
+                    </table>
+                </div>
+
+                ${renderDayDetail(h.n1, "CHI TIẾT NGÀY 1", "n1", idx)}
+                ${renderDayDetail(h.n2, "CHI TIẾT NGÀY 2", "n2", idx)}`;
+        }
+
+        document.getElementById('detailBody').innerHTML = bodyHtml;
+        if(h.type === 'GOP_2_NGAY' && h.qrString) { 
+            setTimeout(() => { new QRCode(document.getElementById('qrHistContainer'), { text: h.qrString, width: 100, height: 100 }); }, 200); 
+        }
+        new bootstrap.Modal(document.getElementById('modalDetail')).show();
+    }
+
+    function renderLichSu() {
+        const h = JSON.parse(localStorage.getItem('TH_HIST_V6') || '[]');
+        let html = '';
+        h.forEach((s, i) => {
+            if(s.type === 'NGAY_1') {
+                html += `<div class="history-item d-flex justify-content-between align-items-center" style="border-left-color: #fab005;" onclick="xemChiTiet(${i})">
+                    <div><div class="fw-bold text-warning">⏳ Ngày 1: ${s.date}</div><div class="small text-muted">Bấm xem chi tiết</div></div>
+                    <div class="text-end"><div class="fw-bold text-dark">${fmt(s.dt)}đ</div></div></div>`;
+            } else {
+                html += `<div class="history-item d-flex justify-content-between align-items-center" onclick="xemChiTiet(${i})">
+                    <div><div class="fw-bold text-primary">📅 Gộp: ${s.n1.date} - ${s.n2.date}</div><div class="small text-muted">Bấm xem chi tiết</div></div>
+                    <div class="text-end"><div class="fw-bold text-danger">${fmt(s.phaiNop)}đ</div></div></div>`;
+            }
+        });
+        document.getElementById('lichSuList').innerHTML = html || '<p class="text-center text-muted small">Chưa có lịch sử</p>';
+    }
+
+    if(localStorage.getItem('TH_DATA_N1_V6')) {
+        document.getElementById('alertPending').classList.remove('d-none');
+        document.getElementById('alertPending').innerText = `📍 ĐÃ LƯU DỮ LIỆU NGÀY 1`;
+        const btnLuu = document.getElementById('btnLuuNgay1');
+        if(btnLuu) { btnLuu.disabled = true; btnLuu.className = "btn btn-light btn-ios w-100"; }
+    }
+    renderCashTable(); updateSyncDisplay(); renderCurrentCK(); renderLichSu(); calculateLiveTotal();
+</script>
+</body>
+</html>
